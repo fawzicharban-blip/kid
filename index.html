@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KidMotion | Bikes for Kids</title>
+    <!-- Fonts: Cairo for Arabic, Fredoka & Nunito for crisp FR/EN kid-friendly typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        nunito: ['Nunito', 'sans-serif'],
+                        fredoka: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        skykid: '#0EA5E9',
+                        sunkid: '#FBBF24',
+                        coralkid: '#FF6B4A',
+                        mintkid: '#10B981',
+                        purplekid: '#8B5CF6',
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-14px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+        html[dir="ltr"] body { font-family: 'Nunito', sans-serif; }
+        html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3 { font-family: 'Fredoka', 'Nunito', sans-serif; }
+
+        body {
+            scroll-behavior: smooth;
+            background-color: #F8FAFC;
+        }
+        .bike-card {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+        .bike-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 30px -10px rgba(14, 165, 233, 0.18);
+        }
+        .playful-dots {
+            background-image: radial-gradient(#e2e8f0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .drawer-transition {
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 start-6 z-[100] transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border-s-4 border-mintkid">
+            <div class="w-8 h-8 rounded-full bg-mintkid/20 text-mintkid flex items-center justify-center">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <p id="toast-message" class="font-bold text-sm"></p>
+        </div>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-3">
+                <!-- Logo -->
+                <a href="#home" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-skykid to-mintkid flex items-center justify-center text-white shadow-lg shadow-skykid/30 transform group-hover:rotate-6 transition-transform">
+                        <i class="fa-solid fa-bicycle text-xl sm:text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl sm:text-2xl font-black tracking-tight bg-gradient-to-l from-skykid via-purplekid to-coralkid bg-clip-text text-transparent">KidMotion</span>
+                        <p data-i18n="brand_tagline" class="text-[10px] sm:text-[11px] font-bold text-slate-400 -mt-1"></p>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden lg:flex items-center gap-7 font-bold text-slate-600">
+                    <a href="#home" data-i18n="nav_home" class="hover:text-skykid transition-colors"></a>
+                    <a href="#catalog" data-i18n="nav_bikes" class="hover:text-skykid transition-colors"></a>
+                    <a href="#adaptive" data-i18n="nav_adaptive" class="hover:text-purplekid transition-colors"></a>
+                    <a href="#accessories" data-i18n="nav_accessories" class="hover:text-skykid transition-colors"></a>
+                    <a href="#why-us" data-i18n="nav_why" class="hover:text-skykid transition-colors"></a>
+                    <a href="#contact" data-i18n="nav_contact" class="hover:text-skykid transition-colors"></a>
+                </nav>
+
+                <!-- Right Controls: Language Switcher + Cart + Mobile Menu -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Language Switcher (AR | FR | EN) -->
+                    <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/70" role="group" aria-label="Language switcher">
+                        <button type="button" data-lang="ar" class="lang-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-black transition-all">AR</button>
+                        <button type="button" data-lang="fr" class="lang-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-black transition-all">FR</button>
+                        <button type="button" data-lang="en" class="lang-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-black transition-all">EN</button>
+                    </div>
+
+                    <!-- Cart Button -->
+                    <button id="open-cart-btn" class="relative flex items-center gap-2 bg-coralkid hover:bg-orange-600 text-white font-bold px-3.5 sm:px-4 py-2.5 rounded-2xl shadow-lg shadow-coralkid/30 transition-all active:scale-95">
+                        <i class="fa-solid fa-cart-shopping text-base sm:text-lg"></i>
+                        <span data-i18n="nav_cart" class="hidden sm:inline text-sm"></span>
+                        <span id="cart-count" class="bg-white text-coralkid text-xs font-black min-w-[22px] h-[22px] px-1 rounded-full flex items-center justify-center shadow-sm">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" class="lg:hidden w-10 h-10 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center hover:bg-slate-200 transition-colors">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 py-4 space-y-2 shadow-lg">
+            <a href="#home" data-i18n="nav_home" class="block py-2.5 px-4 rounded-xl font-bold text-slate-700 hover:bg-sky-50 hover:text-skykid"></a>
+            <a href="#catalog" data-i18n="nav_bikes" class="block py-2.5 px-4 rounded-xl font-bold text-slate-700 hover:bg-sky-50 hover:text-skykid"></a>
+            <a href="#adaptive" data-i18n="nav_adaptive" class="block py-2.5 px-4 rounded-xl font-bold text-slate-700 hover:bg-purple-50 hover:text-purplekid"></a>
+            <a href="#accessories" data-i18n="nav_accessories" class="block py-2.5 px-4 rounded-xl font-bold text-slate-700 hover:bg-sky-50 hover:text-skykid"></a>
+            <a href="#why-us" data-i18n="nav_why" class="block py-2.5 px-4 rounded-xl font-bold text-slate-700 hover:bg-sky-50 hover:text-skykid"></a>
+            <a href="#contact" data-i18n="nav_contact" class="block py-2.5 px-4 rounded-xl font-bold text-slate-700 hover:bg-sky-50 hover:text-skykid"></a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative overflow-hidden bg-gradient-to-br from-sky-50 via-white to-amber-50 pt-10 pb-20 lg:py-24 playful-dots">
+        <div class="absolute -top-24 -end-24 w-72 h-72 bg-sunkid/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 -start-24 w-80 h-80 bg-skykid/20 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 end-1/3 w-64 h-64 bg-mintkid/15 rounded-full blur-3xl"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <!-- Hero Text -->
+                <div class="text-center lg:text-start space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-white border border-sky-100 px-4 py-2 rounded-full shadow-sm">
+                        <span class="flex h-2.5 w-2.5 rounded-full bg-mintkid animate-pulse"></span>
+                        <span data-i18n="hero_badge" class="text-sm font-bold text-slate-600"></span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-[1.2]">
+                        <span data-i18n="hero_title_1"></span>
+                        <span data-i18n="hero_title_2" class="block mt-2 bg-gradient-to-l from-coralkid via-sunkid to-skykid bg-clip-text text-transparent"></span>
+                    </h1>
+
+                    <p data-i18n="hero_subtitle" class="text-lg sm:text-xl text-slate-600 font-semibold max-w-xl mx-auto lg:mx-0 leading-relaxed"></p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#catalog" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-gradient-to-l from-skykid to-blue-600 hover:from-blue-600 hover:to-skykid text-white font-extrabold text-lg px-8 py-4 rounded-2xl shadow-xl shadow-skykid/30 transition-all transform hover:-translate-y-1">
+                            <span data-i18n="hero_cta_primary"></span>
+                            <i class="fa-solid fa-arrow-right rtl:rotate-180"></i>
+                        </a>
+                        <a href="#why-us" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-lg px-7 py-4 rounded-2xl border-2 border-slate-200 transition-all">
+                            <i class="fa-solid fa-shield-heart text-coralkid"></i>
+                            <span data-i18n="hero_cta_secondary"></span>
+                        </a>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-6 pt-6 border-t border-slate-200/70">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <div class="text-start">
+                                <p class="font-black text-slate-800 leading-none">+1,500</p>
+                                <p data-i18n="stat_kids" class="text-xs font-bold text-slate-500 mt-0.5"></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                            <div class="text-start">
+                                <p data-i18n="stat_delivery_title" class="font-black text-slate-800 leading-none"></p>
+                                <p data-i18n="stat_delivery_sub" class="text-xs font-bold text-slate-500 mt-0.5"></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-sky-100 text-skykid flex items-center justify-center">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <div class="text-start">
+                                <p data-i18n="stat_warranty_title" class="font-black text-slate-800 leading-none"></p>
+                                <p data-i18n="stat_warranty_sub" class="text-xs font-bold text-slate-500 mt-0.5"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Bike SVG Illustration -->
+                <div class="relative flex items-center justify-center">
+                    <div class="relative w-full max-w-lg animate-float">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-skykid/20 via-sunkid/20 to-coralkid/20 rounded-[3rem] transform rotate-3"></div>
+                        <div class="relative bg-white/80 backdrop-blur-sm border-4 border-white rounded-[3rem] p-6 sm:p-10 shadow-2xl">
+                            <svg viewBox="0 0 500 320" class="w-full h-auto drop-shadow-xl" xmlns="http://www.w3.org/2000/svg">
+                                <ellipse cx="250" cy="278" rx="180" ry="16" fill="#0F172A" opacity="0.1"/>
+                                <g transform="translate(130, 210)">
+                                    <circle r="62" fill="none" stroke="#1E293B" stroke-width="14"/>
+                                    <circle r="48" fill="none" stroke="#0EA5E9" stroke-width="5"/>
+                                    <circle r="12" fill="#FBBF24"/>
+                                    <line x1="-48" y1="0" x2="48" y2="0" stroke="#94A3B8" stroke-width="2"/>
+                                    <line x1="0" y1="-48" x2="0" y2="48" stroke="#94A3B8" stroke-width="2"/>
+                                    <line x1="-34" y1="-34" x2="34" y2="34" stroke="#94A3B8" stroke-width="2"/>
+                                    <line x1="-34" y1="34" x2="34" y2="-34" stroke="#94A3B8" stroke-width="2"/>
+                                </g>
+                                <g transform="translate(370, 210)">
+                                    <circle r="62" fill="none" stroke="#1E293B" stroke-width="14"/>
+                                    <circle r="48" fill="none" stroke="#FF6B4A" stroke-width="5"/>
+                                    <circle r="12" fill="#FBBF24"/>
+                                    <line x1="-48" y1="0" x2="48" y2="0" stroke="#94A3B8" stroke-width="2"/>
+                                    <line x1="0" y1="-48" x2="0" y2="48" stroke="#94A3B8" stroke-width="2"/>
+                                    <line x1="-34" y1="-34" x2="34" y2="34" stroke="#94A3B8" stroke-width="2"/>
+                                    <line x1="-34" y1="34" x2="34" y2="-34" stroke="#94A3B8" stroke-width="2"/>
+                                </g>
+                                <path d="M130 210 L220 210 L320 120 L185 120 Z" fill="none" stroke="#0EA5E9" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+                                <path d="M220 210 L178 90" fill="none" stroke="#10B981" stroke-width="12" stroke-linecap="round"/>
+                                <path d="M370 210 L315 80" fill="none" stroke="#FF6B4A" stroke-width="12" stroke-linecap="round"/>
+                                <path d="M150 88 C150 76, 208 76, 208 88 C208 98, 165 98, 150 88 Z" fill="#1E293B"/>
+                                <path d="M160 85 L198 85" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M315 80 C308 55, 290 52, 278 58" fill="none" stroke="#1E293B" stroke-width="10" stroke-linecap="round"/>
+                                <path d="M278 58 L266 64" stroke="#FF6B4A" stroke-width="14" stroke-linecap="round"/>
+                                <circle cx="220" cy="210" r="18" fill="#1E293B"/>
+                                <circle cx="220" cy="210" r="9" fill="#FBBF24"/>
+                                <line x1="220" y1="210" x2="245" y2="235" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+                                <rect x="236" y="232" width="22" height="8" rx="4" fill="#10B981"/>
+                                <path d="M332 95 L376 95 L368 135 L338 135 Z" fill="#FBBF24" stroke="#D97706" stroke-width="4" stroke-linejoin="round"/>
+                                <path d="M90 60 L96 76 L112 76 L99 86 L104 102 L90 92 L76 102 L81 86 L68 76 L84 76 Z" fill="#FBBF24"/>
+                                <circle cx="420" cy="68" r="10" fill="#10B981"/>
+                                <circle cx="445" cy="92" r="6" fill="#FF6B4A"/>
+                            </svg>
+
+                            <div class="absolute -bottom-5 end-2 sm:end-6 bg-white px-4 py-3 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-sunkid/20 text-amber-500 flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </div>
+                                <div>
+                                    <p data-i18n="hero_safety_title" class="font-black text-slate-800 text-sm"></p>
+                                    <p data-i18n="hero_safety_sub" class="text-xs font-bold text-slate-500"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catalog & Filters -->
+    <section id="catalog" class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+            <span data-i18n="catalog_badge" class="inline-block bg-sky-100 text-skykid font-extrabold text-sm px-4 py-1.5 rounded-full mb-3"></span>
+            <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                <span data-i18n="catalog_title_1"></span> <span class="text-coralkid">KidMotion</span> <span data-i18n="catalog_title_2"></span>
+            </h2>
+            <p data-i18n="catalog_subtitle" class="text-slate-600 font-semibold mt-3"></p>
+        </div>
+
+        <!-- Search & Age Filter Bar -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border border-slate-100 mb-10">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div id="age-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+                    <button data-age="all" class="filter-btn active shrink-0 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all bg-skykid text-white shadow-md shadow-skykid/30" data-i18n="filter_all"></button>
+                    <button data-age="2-4" class="filter-btn shrink-0 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-skykid">
+                        <i class="fa-solid fa-baby me-1"></i> <span data-i18n="filter_2_4"></span>
+                    </button>
+                    <button data-age="4-6" class="filter-btn shrink-0 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-skykid">
+                        <i class="fa-solid fa-child me-1"></i> <span data-i18n="filter_4_6"></span>
+                    </button>
+                    <button data-age="6-9" class="filter-btn shrink-0 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-skykid">
+                        <i class="fa-solid fa-child-reaching me-1"></i> <span data-i18n="filter_6_9"></span>
+                    </button>
+                    <button data-age="9-12" class="filter-btn shrink-0 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-skykid">
+                        <i class="fa-solid fa-person-biking me-1"></i> <span data-i18n="filter_9_12"></span>
+                    </button>
+                </div>
+
+                <div class="relative w-full lg:w-72 shrink-0">
+                    <input type="text" id="search-input" class="w-full bg-slate-50 border-2 border-slate-100 focus:border-skykid focus:bg-white rounded-2xl py-2.5 ps-11 pe-4 text-sm font-bold outline-none transition-all">
+                    <i class="fa-solid fa-magnifying-glass absolute start-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bikes Grid -->
+        <div id="bikes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+        <!-- No Results -->
+        <div id="no-results" class="hidden text-center py-16 bg-white rounded-3xl border-2 border-dashed border-slate-200 mt-6">
+            <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-3xl mb-4">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <h3 data-i18n="no_results_title" class="text-xl font-black text-slate-800"></h3>
+            <p data-i18n="no_results_sub" class="text-slate-500 font-semibold mt-1"></p>
+        </div>
+    </section>
+
+    <!-- Adaptive / Special Needs Bikes Section -->
+    <section id="adaptive" class="py-16 lg:py-24 bg-gradient-to-b from-purple-50/70 via-white to-sky-50/60 border-t border-purple-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span data-i18n="adaptive_badge" class="inline-flex items-center gap-2 bg-purple-100 text-purplekid font-extrabold text-sm px-4 py-1.5 rounded-full mb-3">
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                    <span data-i18n="adaptive_title_1"></span> <span class="text-purplekid" data-i18n="adaptive_title_2"></span>
+                </h2>
+                <p data-i18n="adaptive_subtitle" class="text-slate-600 font-semibold mt-3 leading-relaxed"></p>
+            </div>
+
+            <!-- Adaptive Highlight Banner -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-purple-100 mb-10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center sm:text-start">
+                <div class="flex items-center justify-center sm:justify-start gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-purple-100 text-purplekid flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-wheelchair"></i>
+                    </div>
+                    <div>
+                        <p data-i18n="adaptive_feat_1_title" class="font-black text-slate-800 text-sm"></p>
+                        <p data-i18n="adaptive_feat_1_sub" class="text-xs font-bold text-slate-500"></p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center sm:justify-start gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-sky-100 text-skykid flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-shield-heart"></i>
+                    </div>
+                    <div>
+                        <p data-i18n="adaptive_feat_2_title" class="font-black text-slate-800 text-sm"></p>
+                        <p data-i18n="adaptive_feat_2_sub" class="text-xs font-bold text-slate-500"></p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center sm:justify-start gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-mintkid flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-hands-holding-child"></i>
+                    </div>
+                    <div>
+                        <p data-i18n="adaptive_feat_3_title" class="font-black text-slate-800 text-sm"></p>
+                        <p data-i18n="adaptive_feat_3_sub" class="text-xs font-bold text-slate-500"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Adaptive Bikes Grid -->
+            <div id="adaptive-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- Accessories & Gear Section -->
+    <section id="accessories" class="py-16 lg:py-24 bg-slate-50/80 border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span data-i18n="acc_badge" class="inline-block bg-orange-100 text-coralkid font-extrabold text-sm px-4 py-1.5 rounded-full mb-3"></span>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                    <span data-i18n="acc_title_1"></span> <span class="text-skykid" data-i18n="acc_title_2"></span>
+                </h2>
+                <p data-i18n="acc_subtitle" class="text-slate-600 font-semibold mt-3"></p>
+            </div>
+
+            <!-- Category Filter Bar -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border border-slate-100 mb-10">
+                <div id="acc-filters" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                    <button data-cat="all" class="acc-filter-btn active shrink-0 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all bg-coralkid text-white shadow-md shadow-coralkid/30" data-i18n="acc_filter_all"></button>
+                    <button data-cat="safety" class="acc-filter-btn shrink-0 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-orange-50 hover:text-coralkid">
+                        <i class="fa-solid fa-helmet-safety me-1"></i> <span data-i18n="acc_filter_safety"></span>
+                    </button>
+                    <button data-cat="lights" class="acc-filter-btn shrink-0 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-orange-50 hover:text-coralkid">
+                        <i class="fa-solid fa-lightbulb me-1"></i> <span data-i18n="acc_filter_lights"></span>
+                    </button>
+                    <button data-cat="storage" class="acc-filter-btn shrink-0 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-orange-50 hover:text-coralkid">
+                        <i class="fa-solid fa-basket-shopping me-1"></i> <span data-i18n="acc_filter_storage"></span>
+                    </button>
+                    <button data-cat="gear" class="acc-filter-btn shrink-0 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all bg-slate-100 text-slate-600 hover:bg-orange-50 hover:text-coralkid">
+                        <i class="fa-solid fa-mitten me-1"></i> <span data-i18n="acc_filter_gear"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Accessories Grid -->
+            <div id="accessories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- Why KidMotion Section -->
+    <section id="why-us" class="py-16 lg:py-24 bg-gradient-to-b from-white to-sky-50/70 border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span data-i18n="why_badge" class="inline-block bg-emerald-100 text-mintkid font-extrabold text-sm px-4 py-1.5 rounded-full mb-3"></span>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900">
+                    <span data-i18n="why_title"></span> <span class="text-skykid">KidMotion</span>
+                </h2>
+                <p data-i18n="why_subtitle" class="text-slate-600 font-semibold mt-3"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-3xl p-7 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-sky-100 text-skykid flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-shield-heart"></i>
+                    </div>
+                    <h3 data-i18n="feat_1_title" class="text-xl font-black text-slate-900 mb-2"></h3>
+                    <p data-i18n="feat_1_desc" class="text-slate-600 font-semibold text-sm leading-relaxed"></p>
+                </div>
+                <div class="bg-white rounded-3xl p-7 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-500 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                    </div>
+                    <h3 data-i18n="feat_2_title" class="text-xl font-black text-slate-900 mb-2"></h3>
+                    <p data-i18n="feat_2_desc" class="text-slate-600 font-semibold text-sm leading-relaxed"></p>
+                </div>
+                <div class="bg-white rounded-3xl p-7 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-mintkid flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-up-down"></i>
+                    </div>
+                    <h3 data-i18n="feat_3_title" class="text-xl font-black text-slate-900 mb-2"></h3>
+                    <p data-i18n="feat_3_desc" class="text-slate-600 font-semibold text-sm leading-relaxed"></p>
+                </div>
+                <div class="bg-white rounded-3xl p-7 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-orange-100 text-coralkid flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <h3 data-i18n="feat_4_title" class="text-xl font-black text-slate-900 mb-2"></h3>
+                    <p data-i18n="feat_4_desc" class="text-slate-600 font-semibold text-sm leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-slate-900 text-slate-300 pt-16 pb-10 rounded-t-[3rem]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-slate-800">
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-skykid to-mintkid flex items-center justify-center text-white">
+                            <i class="fa-solid fa-bicycle text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-black text-white">KidMotion</span>
+                    </div>
+                    <p data-i18n="footer_desc" class="text-sm leading-relaxed text-slate-400 font-semibold"></p>
+                    <div class="flex items-center gap-3 pt-2">
+                        <a href="#" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-skykid text-white flex items-center justify-center transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-coralkid text-white flex items-center justify-center transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-mintkid text-white flex items-center justify-center transition-colors"><i class="fa-brands fa-whatsapp"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 data-i18n="footer_links_title" class="text-white font-black text-lg mb-4"></h4>
+                    <ul class="space-y-2.5 text-sm font-bold">
+                        <li><a href="#home" data-i18n="nav_home" class="hover:text-skykid transition-colors"></a></li>
+                        <li><a href="#catalog" data-i18n="nav_bikes" class="hover:text-skykid transition-colors"></a></li>
+                        <li><a href="#adaptive" data-i18n="nav_adaptive" class="hover:text-purplekid transition-colors"></a></li>
+                        <li><a href="#accessories" data-i18n="nav_accessories" class="hover:text-skykid transition-colors"></a></li>
+                        <li><a href="#why-us" data-i18n="nav_why" class="hover:text-skykid transition-colors"></a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 data-i18n="footer_contact_title" class="text-white font-black text-lg mb-4"></h4>
+                    <ul class="space-y-3 text-sm font-bold">
+                        <li class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-slate-800 text-skykid flex items-center justify-center"><i class="fa-solid fa-phone"></i></span>
+                            <span dir="ltr">+212 600 123 456</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-slate-800 text-coralkid flex items-center justify-center"><i class="fa-solid fa-envelope"></i></span>
+                            <span>contact@kidmotion.ma</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-slate-800 text-mintkid flex items-center justify-center"><i class="fa-solid fa-location-dot"></i></span>
+                            <span data-i18n="footer_location"></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 text-center text-sm font-bold text-slate-500">
+                <p data-i18n="footer_copyright"></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Product Details Modal -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div id="modal-content" class="bg-white w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-[2rem] shadow-2xl transform scale-95 opacity-0 transition-all duration-300 relative">
+            <button id="close-modal-btn" class="absolute top-4 end-4 z-10 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div id="modal-body" class="grid md:grid-cols-2"></div>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Drawer -->
+    <div id="cart-overlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 end-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full rtl:-translate-x-full drawer-transition flex flex-col">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-coralkid/10 text-coralkid flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </div>
+                <div>
+                    <h3 data-i18n="cart_title" class="font-black text-lg text-slate-900"></h3>
+                    <p id="cart-subtitle" class="text-xs font-bold text-slate-500"></p>
+                </div>
+            </div>
+            <button id="close-cart-btn" class="w-10 h-10 rounded-full bg-white hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors shadow-sm">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+        <div id="cart-footer" class="p-5 border-t border-slate-100 bg-slate-50 space-y-4">
+            <div class="flex items-center justify-between text-lg font-black text-slate-900">
+                <span data-i18n="cart_total"></span>
+                <span id="cart-total" class="text-skykid text-2xl">0 MAD</span>
+            </div>
+            <p class="text-xs font-bold text-emerald-600 flex items-center gap-1.5">
+                <i class="fa-solid fa-truck"></i>
+                <span data-i18n="cart_free_shipping"></span>
+            </p>
+            <button id="checkout-btn" class="w-full bg-gradient-to-l from-mintkid to-emerald-600 hover:from-emerald-600 hover:to-mintkid text-white font-black text-lg py-3.5 rounded-2xl shadow-lg shadow-emerald-500/30 transition-all active:scale-95 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-circle-check"></i>
+                <span data-i18n="cart_checkout"></span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Order Success Modal -->
+    <div id="success-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-[2rem] p-8 max-w-md w-full text-center shadow-2xl space-y-4">
+            <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-mintkid flex items-center justify-center text-4xl animate-bounce-slow">
+                <i class="fa-solid fa-gift"></i>
+            </div>
+            <h3 data-i18n="order_success_title" class="text-2xl font-black text-slate-900"></h3>
+            <p data-i18n="order_success_desc" class="text-slate-600 font-semibold text-sm leading-relaxed"></p>
+            <button id="close-success-btn" data-i18n="order_success_btn" class="w-full bg-skykid hover:bg-blue-600 text-white font-black py-3.5 rounded-2xl transition-colors"></button>
+        </div>
+    </div>
+
+    <script>
+        // --- Translations Dictionary (AR, FR, EN) ---
+        const translations = {
+            ar: {
+                page_title: "KidMotion | أول مغامرة ديال ولدك كتبدأ من هنا!",
+                brand_tagline: "دراجات الأطفال بامتياز",
+                nav_home: "الرئيسية",
+                nav_bikes: "البيكالات",
+                nav_adaptive: "ذوي الهمم",
+                nav_accessories: "الأكسسوارات",
+                nav_why: "علاش KidMotion؟",
+                nav_contact: "تواصل معنا",
+                nav_cart: "السلة",
+                hero_badge: "تشكيلة 2026 الخاصة بالأطفال من 2 إلى 12 سنة",
+                hero_title_1: "أول مغامرة ديال ولدك",
+                hero_title_2: "كتبدأ من هنا!",
+                hero_subtitle: "في KidMotion كنقدموا لك بيكالات آمنة، خفيفة، وبألوان زاهية كتفرح الوليدات وكتعطيهم الثقة فكل دورة. مصنعة من أجود المواد ومناسبة لكل الأعمار.",
+                hero_cta_primary: "اكتشف البيكالات",
+                hero_cta_secondary: "علاش حنا؟",
+                stat_kids: "طفل فرحان",
+                stat_delivery_title: "توصيل سريع",
+                stat_delivery_sub: "لجميع المدن المغربية",
+                stat_warranty_title: "ضمان سنتين",
+                stat_warranty_sub: "على الإطار والجودة",
+                hero_safety_title: "معايير سلامة أوروبية",
+                hero_safety_sub: "مناسبة لبشرة وصحة الأطفال",
+                catalog_badge: "اختر الدراجة المناسبة لسن طفلك",
+                catalog_title_1: "تشكيلة",
+                catalog_title_2: "المميزة",
+                catalog_subtitle: "اضغط على الفئة العمرية ديال ولدك أو بنتك باش تشوف البيكالات لي غيجيو معاهم تماماً، واطلع على تفاصيل التصنيع.",
+                filter_all: "الكل (8)",
+                filter_2_4: "2 - 4 سنوات",
+                filter_4_6: "4 - 6 سنوات",
+                filter_6_9: "6 - 9 سنوات",
+                filter_9_12: "9 - 12 سنة",
+                search_placeholder: "قلب على سمية البيكالة...",
+                no_results_title: "ما لقيناش هاد البيكالة!",
+                no_results_sub: "جرب تغير الفئة العمرية أو تمسح البحث.",
+                adaptive_badge: "الحركة للجميع - دراجات طبية ومعدلة",
+                adaptive_title_1: "فضاء خاص بـ",
+                adaptive_title_2: "الأطفال ذوي الإعاقة",
+                adaptive_subtitle: "كنآمنوا فـ KidMotion أن كل طفل عندو الحق يفرح ويستمتع بالحركة. هاد الدراجات مصممة خصيصاً باش توفر الثبات، الأمان، والراحة الكاملة حسب احتياجات كل بطل صغير.",
+                adaptive_feat_1_title: "ثبات وتوازن عالي",
+                adaptive_feat_1_sub: "3 عجلات وعرض إضافي للأمان",
+                adaptive_feat_2_title: "أحزمة ودعم طبي",
+                adaptive_feat_2_sub: "مسند ظهر وأحزمة مريحة",
+                adaptive_feat_3_title: "تحكم مرافق للأبوين",
+                adaptive_feat_3_sub: "عصا دفع وتوجيه خلفية",
+                acc_badge: "كل ما يحتاجه البطل الصغير",
+                acc_title_1: "لي كاسك و",
+                acc_title_2: "أكسسوارات البيكالات",
+                acc_subtitle: "خوذات أمان، واقيات، أضواء، سلال، قفازات ومستلزمات رياضية باش تكون كل رحلة آمنة وممتعة.",
+                acc_filter_all: "الكل (8)",
+                acc_filter_safety: "الحماية ولي كاسك",
+                acc_filter_lights: "الأضواء والأجراس",
+                acc_filter_storage: "السلال والأقفال",
+                acc_filter_gear: "ملابس ومستلزمات",
+                btn_details: "التفاصيل",
+                btn_add_cart: "زيد للسلة",
+                currency: "د.م",
+                modal_age_prefix: "الفئة العمرية:",
+                modal_weight: "الوزن:",
+                modal_materials_title: "منين مصنوعة هاد البيكالة؟",
+                modal_acc_materials_title: "مواصفات ومكونات المنتوج:",
+                spec_frame: "الإطار:",
+                spec_tires: "العجلات:",
+                spec_brakes: "الفرامل:",
+                spec_seat: "المقعد:",
+                spec_safety: "الأمان:",
+                spec_material: "المادة:",
+                spec_fit: "المقاس / العمر:",
+                spec_feature: "الميزة:",
+                footer_contact_title: "تواصل معنا",
+                footer_location: "طنجة، المغرب - توصيل لجميع المدن",
+                footer_copyright: "جميع الحقوق محفوظة © 2026 شركة KidMotion لدراجات الأطفال.",
+                cart_title: "سلة المشتريات",
+                cart_items_label: "منتوجات",
+                cart_empty_title: "السلة ديالك خاوية!",
+                cart_empty_sub: "زيد شي بيكالة زوينة لولدك باش تبدا المغامرة.",
+                cart_total: "المجموع الإجمالي:",
+                cart_free_shipping: "التوصيل مجاني والدفع عند الاستلام!",
+                cart_checkout: "تأكيد الطلب",
+                toast_added: "تمت إضافة الدراجة للسلة!",
+                order_success_title: "مبروك! تم تسجيل طلبك بنجاح",
+                order_success_desc: "شكراً لاختيارك KidMotion! غادي يتصل بك فريقنا في أقل من 24 ساعة باش نأكدوا معاك عنوان التوصيل.",
+                order_success_btn: "رجوع للمتجر"
+            },
+            fr: {
+                page_title: "KidMotion | Vélos pour Enfants",
+                brand_tagline: "Vélos pour enfants d'excellence",
+                nav_home: "Accueil",
+                nav_bikes: "Nos Vélos",
+                nav_adaptive: "Vélos Adaptés",
+                nav_accessories: "Accessoires",
+                nav_why: "Pourquoi KidMotion ?",
+                nav_contact: "Contact",
+                nav_cart: "Panier",
+                hero_badge: "Collection 2026 pour enfants de 2 à 12 ans",
+                hero_title_1: "La première aventure",
+                hero_title_2: "commence ici !",
+                hero_subtitle: "Chez KidMotion, nous proposons des vélos sûrs, légers et colorés qui donnent confiance à vos enfants à chaque coup de pédale. Fabriqués avec les meilleurs matériaux.",
+                hero_cta_primary: "Découvrir les vélos",
+                hero_cta_secondary: "Pourquoi nous ?",
+                stat_kids: "enfants heureux",
+                stat_delivery_title: "Livraison rapide",
+                stat_delivery_sub: "Partout au Maroc",
+                stat_warranty_title: "Garantie 2 ans",
+                stat_warranty_sub: "Cadre et qualité",
+                hero_safety_title: "Normes de sécurité UE",
+                hero_safety_sub: "Doux et sûr pour les enfants",
+                catalog_badge: "Choisissez le vélo idéal pour son âge",
+                catalog_title_1: "La collection",
+                catalog_title_2: "KidMotion",
+                catalog_subtitle: "Sélectionnez la tranche d'âge de votre enfant pour voir les vélos adaptés et découvrir les matériaux de fabrication.",
+                filter_all: "Tous (8)",
+                filter_2_4: "2 - 4 ans",
+                filter_4_6: "4 - 6 ans",
+                filter_6_9: "6 - 9 ans",
+                filter_9_12: "9 - 12 ans",
+                search_placeholder: "Rechercher un vélo...",
+                no_results_title: "Aucun vélo trouvé !",
+                no_results_sub: "Essayez de changer la tranche d'âge ou votre recherche.",
+                adaptive_badge: "La mobilité pour tous - Vélos adaptés",
+                adaptive_title_1: "Espace dédié aux",
+                adaptive_title_2: "enfants en situation de handicap",
+                adaptive_subtitle: "Chez KidMotion, chaque enfant mérite la joie de rouler. Nos vélos adaptés offrent une stabilité renforcée, un soutien ergonomique et une sécurité maximale.",
+                adaptive_feat_1_title: "Stabilité maximale",
+                adaptive_feat_1_sub: "3 roues à empattement large",
+                adaptive_feat_2_title: "Soutien ergonomique",
+                adaptive_feat_2_sub: "Dossier haut et sangles douces",
+                adaptive_feat_3_title: "Guidage parental",
+                adaptive_feat_3_sub: "Barre de poussée arrière incluse",
+                acc_badge: "Tout pour le petit champion",
+                acc_title_1: "Casques &",
+                acc_title_2: "Accessoires",
+                acc_subtitle: "Casques, protections, éclairages, paniers, gants et équipements de sport pour rouler en toute sécurité.",
+                acc_filter_all: "Tous (8)",
+                acc_filter_safety: "Sécurité & Casques",
+                acc_filter_lights: "Lumières & Sonnettes",
+                acc_filter_storage: "Paniers & Antivols",
+                acc_filter_gear: "Équipement Sport",
+                btn_details: "Détails",
+                btn_add_cart: "Ajouter",
+                currency: "MAD",
+                modal_age_prefix: "Âge recommandé :",
+                modal_weight: "Poids :",
+                modal_materials_title: "De quoi est fait ce vélo ?",
+                modal_acc_materials_title: "Détails et matériaux du produit :",
+                spec_frame: "Cadre :",
+                spec_tires: "Roues :",
+                spec_brakes: "Freins :",
+                spec_seat: "Selle :",
+                spec_safety: "Sécurité :",
+                spec_material: "Matériau :",
+                spec_fit: "Taille / Âge :",
+                spec_feature: "Atout :",
+                footer_contact_title: "Contactez-nous",
+                footer_location: "Tanger, Maroc - Livraison nationale",
+                footer_copyright: "© 2026 KidMotion. Tous droits réservés.",
+                cart_title: "Mon Panier",
+                cart_items_label: "articles",
+                cart_empty_title: "Votre panier est vide !",
+                cart_empty_sub: "Ajoutez un superbe vélo pour démarrer l'aventure.",
+                cart_total: "Total général :",
+                cart_free_shipping: "Livraison gratuite et paiement à la livraison !",
+                cart_checkout: "Commander",
+                toast_added: "ajouté au panier !",
+                order_success_title: "Félicitations ! Commande confirmée",
+                order_success_desc: "Merci d'avoir choisi KidMotion ! Notre équipe vous contactera sous 24h pour confirmer la livraison.",
+                order_success_btn: "Retour à la boutique"
+            },
+            en: {
+                page_title: "KidMotion | Bikes for Kids",
+                brand_tagline: "Premium Kids' Bicycles",
+                nav_home: "Home",
+                nav_bikes: "Bikes",
+                nav_adaptive: "Adaptive Bikes",
+                nav_accessories: "Accessories",
+                nav_why: "Why KidMotion?",
+                nav_contact: "Contact",
+                nav_cart: "Cart",
+                hero_badge: "2026 Collection for kids aged 2 to 12",
+                hero_title_1: "Your kid's first adventure",
+                hero_title_2: "starts right here!",
+                hero_subtitle: "At KidMotion, we craft safe, lightweight, and colorful bicycles that give kids confidence on every ride. Built from top-quality materials for every age.",
+                hero_cta_primary: "Explore Bikes",
+                hero_cta_secondary: "Why Us?",
+                stat_kids: "happy kids",
+                stat_delivery_title: "Fast Delivery",
+                stat_delivery_sub: "Across all of Morocco",
+                stat_warranty_title: "2-Year Warranty",
+                stat_warranty_sub: "Frame & quality",
+                hero_safety_title: "EU Safety Standards",
+                hero_safety_sub: "Kid-safe paints & materials",
+                catalog_badge: "Pick the perfect bike for your child",
+                catalog_title_1: "Meet the",
+                catalog_title_2: "Lineup",
+                catalog_subtitle: "Filter by your child's age group to find the perfect fit and inspect every bike's full material breakdown.",
+                filter_all: "All (8)",
+                filter_2_4: "2–4 years",
+                filter_4_6: "4–6 years",
+                filter_6_9: "6–9 years",
+                filter_9_12: "9–12 years",
+                search_placeholder: "Search for a bike...",
+                no_results_title: "No bikes found!",
+                no_results_sub: "Try switching the age group or clearing your search.",
+                adaptive_badge: "Mobility for all - Adaptive Bikes",
+                adaptive_title_1: "Dedicated space for",
+                adaptive_title_2: "children with disabilities",
+                adaptive_subtitle: "At KidMotion, we believe every child deserves the joy of riding. Our adaptive bikes are engineered for extra stability, ergonomic support, and parent-assisted comfort.",
+                adaptive_feat_1_title: "Extra stability",
+                adaptive_feat_1_sub: "Wide 3-wheel balanced frame",
+                adaptive_feat_2_title: "Supportive seating",
+                adaptive_feat_2_sub: "Backrest & soft safety straps",
+                adaptive_feat_3_title: "Parent control",
+                adaptive_feat_3_sub: "Removable rear push handle",
+                acc_badge: "Everything your little rider needs",
+                acc_title_1: "Helmets &",
+                acc_title_2: "Accessories",
+                acc_subtitle: "Safety helmets, guards, LED lights, baskets, gloves, and sports gear to make every ride safe and fun.",
+                acc_filter_all: "All (8)",
+                acc_filter_safety: "Safety & Helmets",
+                acc_filter_lights: "Lights & Bells",
+                acc_filter_storage: "Baskets & Locks",
+                acc_filter_gear: "Sports Gear",
+                btn_details: "Details",
+                btn_add_cart: "Add to Cart",
+                currency: "MAD",
+                modal_age_prefix: "Age group:",
+                modal_weight: "Weight:",
+                modal_materials_title: "What is this bike made of?",
+                modal_acc_materials_title: "Product specs & materials:",
+                spec_frame: "Frame:",
+                spec_tires: "Wheels:",
+                spec_brakes: "Brakes:",
+                spec_seat: "Seat:",
+                spec_safety: "Safety:",
+                spec_material: "Material:",
+                spec_fit: "Size / Age:",
+                spec_feature: "Feature:",
+                footer_contact_title: "Contact Us",
+                footer_location: "Tangier, Morocco - Nationwide delivery",
+                footer_copyright: "© 2026 KidMotion. All rights reserved.",
+                cart_title: "Shopping Cart",
+                cart_items_label: "items",
+                cart_empty_title: "Your cart is empty!",
+                cart_empty_sub: "Add an awesome bike to start the adventure.",
+                cart_total: "Total:",
+                cart_free_shipping: "Free shipping & cash on delivery!",
+                cart_checkout: "Confirm Order",
+                toast_added: "added to cart!",
+                order_success_title: "Congratulations! Order Confirmed",
+                order_success_desc: "Thank you for choosing KidMotion! Our team will contact you within 24 hours to confirm delivery.",
+                order_success_btn: "Back to Store"
+            }
+        };
+
+        // --- Image Slot Helper (Auto-tries .jpg, .png, .jpeg before showing placeholder) ---
+        function handleImageError(img) {
+            const extensions = ['.jpg', '.png', '.jpeg'];
+            const currentSrc = img.dataset.basePath;
+            const nextIdx = (parseInt(img.dataset.extIdx || '0', 10)) + 1;
+
+            if (nextIdx < extensions.length) {
+                img.dataset.extIdx = nextIdx;
+                img.src = currentSrc + extensions[nextIdx];
+            } else {
+                img.classList.add('hidden');
+                if (img.nextElementSibling) {
+                    img.nextElementSibling.classList.remove('hidden');
+                }
+            }
+        }
+
+        function renderBikeImage(bike, sizeClass = 'w-full h-full object-contain', compact = false) {
+            const altText = bike.i18n[currentLang]?.name || 'KidMotion Bike';
+            const basePath = bike.image.replace(/\.(jpg|jpeg|png)$/i, '');
+            const shortName = basePath.replace('images/', '');
+            return `
+                <div class="w-full h-full flex items-center justify-center relative">
+                    <img
+                        src="${basePath}.jpg"
+                        data-base-path="${basePath}"
+                        data-ext-idx="0"
+                        alt="${altText}"
+                        class="${sizeClass} rounded-xl"
+                        onerror="handleImageError(this)"
+                    />
+                    <div class="hidden w-full h-full border-2 border-dashed border-slate-300 bg-white/75 rounded-2xl flex flex-col items-center justify-center text-slate-500 ${compact ? 'p-1 text-[9px]' : 'p-4 text-xs'} text-center gap-1 select-none">
+                        <i class="fa-regular fa-image ${compact ? 'text-sm' : 'text-2xl'} text-slate-400"></i>
+                        ${compact ? `<span class="font-black text-slate-600 truncate max-w-full">${shortName}.*</span>` : `<span class="font-black text-slate-700">${basePath}.jpg / .png / .jpeg</span>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Multilingual Bikes Catalog (8 Bikes) ---
+        const bikes = [
+            {
+                id: 1,
+                ageGroup: "2-4",
+                price: 499,
+                bgClass: "from-amber-50 to-orange-100",
+                badgeColor: "bg-amber-500",
+                image: "images/bike1.jpg",
+                i18n: {
+                    ar: {
+                        name: "ميني رايدر",
+                        subtitle: "دراجة التوازن الأولى",
+                        ageLabel: "2 - 4 سنوات",
+                        summary: "خفيفة بزاف وبدون دواسات لتعلم التوازن بثقة ومرح.",
+                        frame: "فولاذ كربوني خفيف ومقاوم للصدمات بطلاء آمن للأطفال.",
+                        tires: "عجلات EVA صلبة مضادة للثقب ولا تحتاج لنفخ.",
+                        brakes: "فرامل قدم وتوازن آمنة مصممة خصيصاً للصغار.",
+                        seat: "مقعد جلدي ناعم قابل للتعديل حسب طول الطفل.",
+                        weight: "3.2 كغ فقط",
+                        safety: "مقابض مطاطية مانعة للانزلاق وحواف دائرية آمنة."
+                    },
+                    fr: {
+                        name: "Mini Rider",
+                        subtitle: "Draisienne d'équilibre",
+                        ageLabel: "2 - 4 ans",
+                        summary: "Ultra légère sans pédales pour apprendre l'équilibre avec joie.",
+                        frame: "Acier carbone léger antichoc avec peinture non toxique.",
+                        tires: "Roues EVA increvables sans besoin de gonflage.",
+                        brakes: "Système d'arrêt naturel au pied adapté aux tout-petits.",
+                        seat: "Selle en similicuir souple réglable en hauteur.",
+                        weight: "3,2 kg seulement",
+                        safety: "Poignées antidérapantes et bords arrondis sécurisés."
+                    },
+                    en: {
+                        name: "Mini Rider",
+                        subtitle: "First balance bike",
+                        ageLabel: "2–4 years",
+                        summary: "Ultra-light pedal-free bike for learning balance with confidence.",
+                        frame: "Lightweight shock-resistant carbon steel with kid-safe paint.",
+                        tires: "Puncture-proof solid EVA foam tires—never go flat.",
+                        brakes: "Safe foot-stop balance design tailored for toddlers.",
+                        seat: "Soft PU leather seat with easy height adjustment.",
+                        weight: "Only 3.2 kg",
+                        safety: "Non-slip rubber grips and smooth rounded edges."
+                    }
+                }
+            },
+            {
+                id: 2,
+                ageGroup: "2-4",
+                price: 580,
+                bgClass: "from-sky-50 to-cyan-100",
+                badgeColor: "bg-skykid",
+                image: "images/bike2.jpg",
+                i18n: {
+                    ar: {
+                        name: "صاني هوب",
+                        subtitle: "رفيقة الخطوات الأولى",
+                        ageLabel: "2 - 4 سنوات",
+                        summary: "دراجة زاهية مع سلة أمامية ظريفة وعجلات توازن ثابتة.",
+                        frame: "سبائك فولاذ متينة مع طلاء مضاد للخدش والصدأ.",
+                        tires: "عجلات مطاطية هوائية لامتصاص الصدمات.",
+                        brakes: "فرامل خلفية سهلة الاستخدام ليد الطفل الصغيرة.",
+                        seat: "مقعد إسفنجي مريح ومقاوم للماء.",
+                        weight: "4.5 كغ",
+                        safety: "واقي سلسلة مغلق بالكامل وعجلات جانبية قابلة للإزالة."
+                    },
+                    fr: {
+                        name: "Sunny Hop",
+                        subtitle: "Compagne des premiers tours",
+                        ageLabel: "2 - 4 ans",
+                        summary: "Vélo lumineux avec panier avant et stabilisateurs stables.",
+                        frame: "Alliage d'acier robuste avec peinture anti-rayures.",
+                        tires: "Pneus pneumatiques en caoutchouc amortissant les chocs.",
+                        brakes: "Frein arrière souple adapté aux petites mains.",
+                        seat: "Selle en mousse confortable et imperméable.",
+                        weight: "4,5 kg",
+                        safety: "Carter de chaîne intégral et roulettes amovibles."
+                    },
+                    en: {
+                        name: "Sunny Hop",
+                        subtitle: "First-steps companion",
+                        ageLabel: "2–4 years",
+                        summary: "Bright starter bike with a cute front basket and training wheels.",
+                        frame: "Durable steel alloy with scratch- and rust-resistant paint.",
+                        tires: "Air-filled rubber tires for smooth shock absorption.",
+                        brakes: "Easy-squeeze rear brake built for small hands.",
+                        seat: "Waterproof cushioned foam saddle.",
+                        weight: "4.5 kg",
+                        safety: "Full enclosed chain guard and removable training wheels."
+                    }
+                }
+            },
+            {
+                id: 3,
+                ageGroup: "4-6",
+                price: 790,
+                bgClass: "from-rose-50 to-orange-100",
+                badgeColor: "bg-coralkid",
+                image: "images/bike3.jpg",
+                i18n: {
+                    ar: {
+                        name: "روكيت سبارك",
+                        subtitle: "انطلاقة سريعة وآمنة",
+                        ageLabel: "4 - 6 سنوات",
+                        summary: "تصميم رياضي أنيق بألوان الصاروخ وعجلات مساعدة قابلة للإزالة.",
+                        frame: "ألمنيوم خفيف الوزن عالي الصلابة لسهولة الحركة.",
+                        tires: "عجلات مطاطية عريضة مضادة للانزلاق فجميع الطرق.",
+                        brakes: "فرامل أمامية وخلفية مزدوجة سريعة الاستجابة.",
+                        seat: "مقعد مريح مع دعم لتعديل الارتفاع بسهولة.",
+                        weight: "6.4 كغ",
+                        safety: "عاكسات ضوئية أمامية وخلفية وجرس أمان معدني."
+                    },
+                    fr: {
+                        name: "Rocket Spark",
+                        subtitle: "Départ rapide et sûr",
+                        ageLabel: "4 - 6 ans",
+                        summary: "Design sportif vibrant avec stabilisateurs amovibles.",
+                        frame: "Aluminium léger haute résistance pour plus d'agilité.",
+                        tires: "Pneus larges en caoutchouc antidérapants.",
+                        brakes: "Double freinage avant et arrière réactif.",
+                        seat: "Selle ergonomique réglable facilement.",
+                        weight: "6,4 kg",
+                        safety: "Réflecteurs avant/arrière et sonnette métallique."
+                    },
+                    en: {
+                        name: "Rocket Spark",
+                        subtitle: "Fast & safe launch",
+                        ageLabel: "4–6 years",
+                        summary: "Sporty rocket-inspired design with removable training wheels.",
+                        frame: "High-strength lightweight aluminum for effortless steering.",
+                        tires: "Wide anti-slip rubber tires for all paved paths.",
+                        brakes: "Dual responsive front and rear hand brakes.",
+                        seat: "Ergonomic seat with quick height adjustment.",
+                        weight: "6.4 kg",
+                        safety: "Front/rear reflectors and a classic metal bell."
+                    }
+                }
+            },
+            {
+                id: 4,
+                ageGroup: "4-6",
+                price: 820,
+                bgClass: "from-purple-50 to-pink-100",
+                badgeColor: "bg-purplekid",
+                image: "images/bike4.jpg",
+                i18n: {
+                    ar: {
+                        name: "رينبو كروزر",
+                        subtitle: "ألوان مبهجة وسلة أنيقة",
+                        ageLabel: "4 - 6 سنوات",
+                        summary: "دراجة محبوبة بألوان قوس قزح وسلة عملية للرحلات اليومية.",
+                        frame: "فولاذ كربوني مقوى مع لمسة طلاء لؤلؤي رائع.",
+                        tires: "عجلات مطاطية عالية الجودة بنقوش ثبات ممتازة.",
+                        brakes: "فرامل يد ناعمة مصممة لراحة الأصابع.",
+                        seat: "مقعد كلاسيكي مبطن ومريح جداً للرحلات الطويلة.",
+                        weight: "6.8 كغ",
+                        safety: "غطاء سلسلة كامل لحماية الملابس والأرجل."
+                    },
+                    fr: {
+                        name: "Rainbow Cruiser",
+                        subtitle: "Couleurs joyeuses & panier",
+                        ageLabel: "4 - 6 ans",
+                        summary: "Vélo adoré aux couleurs arc-en-ciel avec panier pratique.",
+                        frame: "Acier carbone renforcé au fini nacré éclatant.",
+                        tires: "Pneus en caoutchouc adhérents haute qualité.",
+                        brakes: "Freins souples conçus pour le confort des doigts.",
+                        seat: "Selle classique rembourrée ultra confortable.",
+                        weight: "6,8 kg",
+                        safety: "Protection complète de la chaîne pour les vêtements."
+                    },
+                    en: {
+                        name: "Rainbow Cruiser",
+                        subtitle: "Joyful colors & basket",
+                        ageLabel: "4–6 years",
+                        summary: "Beloved rainbow-styled cruiser with a handy front basket.",
+                        frame: "Reinforced carbon steel with a pearlescent finish.",
+                        tires: "High-grip rubber tires built for smooth rides.",
+                        brakes: "Soft-touch hand brakes tailored for little fingers.",
+                        seat: "Plush classic saddle ideal for longer rides.",
+                        weight: "6.8 kg",
+                        safety: "Full enclosed chain guard to protect clothes."
+                    }
+                }
+            },
+            {
+                id: 5,
+                ageGroup: "6-9",
+                price: 1090,
+                bgClass: "from-emerald-50 to-teal-100",
+                badgeColor: "bg-mintkid",
+                image: "images/bike5.jpg",
+                i18n: {
+                    ar: {
+                        name: "جانغل سكاوت",
+                        subtitle: "مغامرة الحدائق والطرق",
+                        ageLabel: "6 - 9 سنوات",
+                        summary: "قوية وجاهزة لكل المغامرات في الحديقة والشوارع بعجلاتها المتينة.",
+                        frame: "هيكل ألمنيوم مقاوم للصدأ مع لحامات مزدوجة للأمان.",
+                        tires: "عجلات جبلية مضادة للانزلاق وللثقوب الخفيفة.",
+                        brakes: "فرامل V-Brake أمامية وخلفية عالية الدقة.",
+                        seat: "مقعد رياضي مريح مع نظام فتح سريع بدون مفاتيح.",
+                        weight: "8.9 كغ",
+                        safety: "مسند جانبي قوي، واقيات طين، وعاكسات ليلية."
+                    },
+                    fr: {
+                        name: "Jungle Scout",
+                        subtitle: "Aventures parcs et sentiers",
+                        ageLabel: "6 - 9 ans",
+                        summary: "Robuste et prête pour l'aventure grâce à ses pneus tout-terrain.",
+                        frame: "Cadre en aluminium inoxydable avec soudures doublées.",
+                        tires: "Pneus VTT antidérapants résistants aux crevaisons.",
+                        brakes: "Freins V-Brake avant et arrière haute précision.",
+                        seat: "Selle sport confortable avec serrage rapide.",
+                        weight: "8,9 kg",
+                        safety: "Béquille solide, garde-boue et réflecteurs."
+                    },
+                    en: {
+                        name: "Jungle Scout",
+                        subtitle: "Park & trail adventurer",
+                        ageLabel: "6–9 years",
+                        summary: "Tough and ready for every park trail with rugged off-road tires.",
+                        frame: "Rust-free aluminum frame with double-welded joints.",
+                        tires: "Knobby anti-slip tires resistant to light punctures.",
+                        brakes: "Precision front and rear V-Brakes.",
+                        seat: "Sport saddle with tool-free quick-release clamp.",
+                        weight: "8.9 kg",
+                        safety: "Sturdy kickstand, mudguards, and night reflectors."
+                    }
+                }
+            },
+            {
+                id: 6,
+                ageGroup: "6-9",
+                price: 1150,
+                bgClass: "from-blue-50 to-indigo-100",
+                badgeColor: "bg-blue-600",
+                image: "images/bike6.jpg",
+                i18n: {
+                    ar: {
+                        name: "توربو كيد",
+                        subtitle: "سرعة وثبات فكل دورة",
+                        ageLabel: "6 - 9 سنوات",
+                        summary: "مستوحاة من دراجات السباق العالمية مع تحكم سلس ومثالي.",
+                        frame: "ألمنيوم رياضي خفيف الوزن (Alloy 6061).",
+                        tires: "عجلات مطاطية عالية الأداء للسرعة والثبات.",
+                        brakes: "فرامل قرصية أمامية مع خلفية آمنة ومتوازنة.",
+                        seat: "مقعد أيروديناميكي مريح قابل للتعديل بسهولة.",
+                        weight: "8.5 كغ",
+                        safety: "عاكسات ليلية ومقابض يدوية مريحة."
+                    },
+                    fr: {
+                        name: "Turbo Kid",
+                        subtitle: "Vitesse et stabilité",
+                        ageLabel: "6 - 9 ans",
+                        summary: "Inspiré des vélos de course avec une maniabilité exemplaire.",
+                        frame: "Aluminium sport léger (Alloy 6061).",
+                        tires: "Pneus haute performance pour vitesse et adhérence.",
+                        brakes: "Frein à disque avant et frein arrière équilibré.",
+                        seat: "Selle aérodynamique confortable et réglable.",
+                        weight: "8,5 kg",
+                        safety: "Réflecteurs nocturnes et poignées ergonomiques."
+                    },
+                    en: {
+                        name: "Turbo Kid",
+                        subtitle: "Speed meets stability",
+                        ageLabel: "6–9 years",
+                        summary: "Race-inspired styling engineered for smooth, nimble control.",
+                        frame: "Lightweight sporty Alloy 6061 aluminum.",
+                        tires: "High-performance tires for speed and grip.",
+                        brakes: "Front disc brake paired with balanced rear brake.",
+                        seat: "Aerodynamic padded seat with easy adjustability.",
+                        weight: "8.5 kg",
+                        safety: "High-visibility reflectors and ergonomic grips."
+                    }
+                }
+            },
+            {
+                id: 7,
+                ageGroup: "9-12",
+                price: 1450,
+                bgClass: "from-slate-100 to-sky-100",
+                badgeColor: "bg-slate-800",
+                image: "images/bike7.jpg",
+                i18n: {
+                    ar: {
+                        name: "أيرو جونيور",
+                        subtitle: "دراجة رياضية متطورة",
+                        ageLabel: "9 - 12 سنة",
+                        summary: "مجهزة بـ 6 سرعات ونظام تعليق أمامي لمغامرات الأبطال الكبار.",
+                        frame: "ألمنيوم خفيف ومقاوم للصدمات القوية بتصميم هوائي.",
+                        tires: "عجلات عريضة 24 إنش صالحة للمدينة والمسارات الوعرة.",
+                        brakes: "فرامل قرصية مزدوجة أمامية وخلفية عالية الأداء.",
+                        seat: "مقعد احترافي مبطن مع ممتص صدمات مدمج.",
+                        weight: "11.2 كغ",
+                        safety: "مبدل 6 سرعات سهل، واقيات متينة، وعاكسات ليلية."
+                    },
+                    fr: {
+                        name: "Aero Junior",
+                        subtitle: "Sport & performance",
+                        ageLabel: "9 - 12 ans",
+                        summary: "Équipé de 6 vitesses et d'une suspension avant pour les grands.",
+                        frame: "Aluminium aérodynamique résistant aux forts impacts.",
+                        tires: "Pneus larges 24 pouces pour ville et sentiers.",
+                        brakes: "Double freins à disque avant et arrière puissants.",
+                        seat: "Selle pro rembourrée avec absorption de chocs.",
+                        weight: "11,2 kg",
+                        safety: "Dérailleur 6 vitesses fluide et réflecteurs complets."
+                    },
+                    en: {
+                        name: "Aero Junior",
+                        subtitle: "Pro junior sport bike",
+                        ageLabel: "9–12 years",
+                        summary: "Equipped with 6 gears and front suspension for bigger adventures.",
+                        frame: "Aero-profile lightweight impact-resistant aluminum.",
+                        tires: "24-inch wide tires built for city streets and trails.",
+                        brakes: "High-performance dual front and rear disc brakes.",
+                        seat: "Pro cushioned saddle with shock-absorbing rails.",
+                        weight: "11.2 kg",
+                        safety: "Smooth 6-speed shifter, tough guards, and reflectors."
+                    }
+                }
+            },
+            {
+                id: 8,
+                ageGroup: "9-12",
+                price: 1590,
+                bgClass: "from-orange-50 to-amber-100",
+                badgeColor: "bg-orange-600",
+                image: "images/bike8.jpg",
+                i18n: {
+                    ar: {
+                        name: "بيك إكسبلورر",
+                        subtitle: "ملك الطرق والمسالك",
+                        ageLabel: "9 - 12 سنة",
+                        summary: "دراجة جبلية حقيقية للصغار بمواصفات قوية وتصميم هربان.",
+                        frame: "هيكل ألمنيوم احترافي مقوى مع نظام تعليق أمامي.",
+                        tires: "عجلات Off-Road عميقة النقش لثبات خارق.",
+                        brakes: "فرامل قرصية سريعة التوقف في جميع الأحوال.",
+                        seat: "مقعد مريح مضاد للتعرق مع تعديل سريع.",
+                        weight: "11.8 كغ",
+                        safety: "معايير سلامة أوروبية كاملة مع جرس ومصباح عاكس."
+                    },
+                    fr: {
+                        name: "Peak Explorer",
+                        subtitle: "Roi des sentiers",
+                        ageLabel: "9 - 12 ans",
+                        summary: "Un vrai VTT junior aux performances solides et au look audacieux.",
+                        frame: "Cadre pro en aluminium renforcé avec fourche suspendue.",
+                        tires: "Pneus Off-Road à crampons profonds pour une adhérence totale.",
+                        brakes: "Freins à disque réactifs par tous les temps.",
+                        seat: "Selle respirante confortable à réglage rapide.",
+                        weight: "11,8 kg",
+                        safety: "Normes européennes complètes, sonnette et réflecteurs."
+                    },
+                    en: {
+                        name: "Peak Explorer",
+                        subtitle: "King of the trails",
+                        ageLabel: "9–12 years",
+                        summary: "A true junior mountain bike with bold looks and rugged specs.",
+                        frame: "Reinforced pro aluminum frame with front suspension fork.",
+                        tires: "Deep-tread off-road tires for unstoppable traction.",
+                        brakes: "All-weather responsive disc brakes.",
+                        seat: "Breathable comfort saddle with quick-release post.",
+                        weight: "11.8 kg",
+                        safety: "Full EU safety compliance with bell and reflector kit."
+                    }
+                }
+            }
+        ];
+
+        // --- App State ---
+        // (Accessories catalog placed right after bikes)
+        const accessories = [
+            {
+                id: 101,
+                type: 'accessory',
+                category: 'safety',
+                price: 160,
+                bgClass: "from-sky-50 to-blue-100",
+                badgeColor: "bg-skykid",
+                image: "images/acc1.jpg",
+                i18n: {
+                    ar: {
+                        name: "كاسك KidMotion Pro",
+                        subtitle: "خوذة حماية خفيفة ومهواة",
+                        ageLabel: "3 - 10 سنوات",
+                        summary: "خوذة أمان بمعايير أوروبية مع فتحات تهوية وحزام قابل للتعديل.",
+                        material: "قشرة خارجية PC مقاومة للصدمات + رغوة EPS ماصة للصدمات.",
+                        fit: "محيط الرأس 48 إلى 56 سم مع عجلة ضبط خلفية.",
+                        feature: "بطانة داخلية قابلة للإزالة والغسل وخفيفة الوزن.",
+                        weight: "210 غرام"
+                    },
+                    fr: {
+                        name: "Casque KidMotion Pro",
+                        subtitle: "Casque léger et ventilé",
+                        ageLabel: "3 - 10 ans",
+                        summary: "Casque certifié UE avec aérations et sangle réglable.",
+                        material: "Coque PC antichoc + mousse EPS absorbante.",
+                        fit: "Tour de tête 48-56 cm avec molette arrière.",
+                        feature: "Mousse intérieure amovible et lavable.",
+                        weight: "210 g"
+                    },
+                    en: {
+                        name: "KidMotion Pro Helmet",
+                        subtitle: "Light & ventilated helmet",
+                        ageLabel: "3–10 years",
+                        summary: "EU-certified safety helmet with cooling vents and dial fit.",
+                        material: "Impact-resistant PC shell + shock-absorbing EPS foam.",
+                        fit: "Head circumference 48–56 cm with rear adjustment dial.",
+                        feature: "Removable washable inner padding.",
+                        weight: "210 g"
+                    }
+                }
+            },
+            {
+                id: 102,
+                type: 'accessory',
+                category: 'safety',
+                price: 120,
+                bgClass: "from-emerald-50 to-teal-100",
+                badgeColor: "bg-mintkid",
+                image: "images/acc2.jpg",
+                i18n: {
+                    ar: {
+                        name: "طقم واقيات الركب والمرافق",
+                        subtitle: "حماية كاملة 6 قطع",
+                        ageLabel: "3 - 12 سنة",
+                        summary: "واقيات ركب، مرافق، ومعصمين مريحة باش يلعب الطفل بدون خوف.",
+                        material: "بلاستيك ABS صلب مع إسفنج EVA ناعم ومسامي.",
+                        fit: "أحزمة فيلكرو مطاطية قابلة للتعديل لكل المقاسات.",
+                        feature: "تهوية ممتازة وما كتعرقش وقت اللعب.",
+                        weight: "280 غرام"
+                    },
+                    fr: {
+                        name: "Kit Protections 6 Pièces",
+                        subtitle: "Genoux, coudes & poignets",
+                        ageLabel: "3 - 12 ans",
+                        summary: "Protection complète et confortable pour rouler sans peur.",
+                        material: "Coque ABS dure avec mousse EVA douce et respirante.",
+                        fit: "Sangles velcro élastiques réglables.",
+                        feature: "Tissu aéré anti-transpiration.",
+                        weight: "280 g"
+                    },
+                    en: {
+                        name: "6-Piece Guard Set",
+                        subtitle: "Knee, elbow & wrist pads",
+                        ageLabel: "3–12 years",
+                        summary: "Full padded protection so kids can ride with zero fear.",
+                        material: "Hard ABS outer shell with soft breathable EVA foam.",
+                        fit: "Adjustable elastic velcro straps.",
+                        feature: "Breathable lining keeps kids cool.",
+                        weight: "280 g"
+                    }
+                }
+            },
+            {
+                id: 103,
+                type: 'accessory',
+                category: 'lights',
+                price: 85,
+                bgClass: "from-amber-50 to-yellow-100",
+                badgeColor: "bg-amber-500",
+                image: "images/acc3.jpg",
+                i18n: {
+                    ar: {
+                        name: "طقم أضواء LED أمامي وخلفي",
+                        subtitle: "إضاءة قوية قابلة للشحن USB",
+                        ageLabel: "كل الأعمار",
+                        summary: "أضواء واضحة بالليل مع 4 أوضاع إضاءة ومقاومة للمطر.",
+                        material: "سيليكون مرن ومقاوم للماء IPX4 مع مصابيح LED ساطعة.",
+                        fit: "كتركب فثواني على أي بيكالة بدون أدوات.",
+                        feature: "بطارية قابلة للشحن كتدوم حتى 8 ساعات.",
+                        weight: "90 غرام"
+                    },
+                    fr: {
+                        name: "Kit Éclairage LED USB",
+                        subtitle: "Feu avant & arrière rechargeable",
+                        ageLabel: "Tous âges",
+                        summary: "Visibilité maximale avec 4 modes et résistance à la pluie.",
+                        material: "Silicone souple étanche IPX4 avec LED puissantes.",
+                        fit: "Fixation universelle sans outils en quelques secondes.",
+                        feature: "Batterie rechargeable jusqu'à 8h d'autonomie.",
+                        weight: "90 g"
+                    },
+                    en: {
+                        name: "USB LED Light Set",
+                        subtitle: "Front & rear rechargeable lights",
+                        ageLabel: "All ages",
+                        summary: "Bright night visibility with 4 light modes and rain protection.",
+                        material: "Flexible IPX4 waterproof silicone + bright LEDs.",
+                        fit: "Tool-free universal strap mounts in seconds.",
+                        feature: "USB rechargeable battery lasts up to 8 hours.",
+                        weight: "90 g"
+                    }
+                }
+            },
+            {
+                id: 104,
+                type: 'accessory',
+                category: 'storage',
+                price: 75,
+                bgClass: "from-rose-50 to-pink-100",
+                badgeColor: "bg-coralkid",
+                image: "images/acc4.jpg",
+                i18n: {
+                    ar: {
+                        name: "سلة أمامية أنيقة",
+                        subtitle: "كتعلق فالمقود بسهولة",
+                        ageLabel: "2 - 9 سنوات",
+                        summary: "مثالية باش يحط الطفل فيها القارورة، اللعب أو الكوتي ديالو.",
+                        material: "معدن مطلي مضاد للصدأ أو بلاستيك مقوى آمن.",
+                        fit: "أحزمة جلدية أو مشابك قابلة للتركيب السريع.",
+                        feature: "سعة كبيرة وخفيفة وما كتقلش المقود.",
+                        weight: "240 غرام"
+                    },
+                    fr: {
+                        name: "Panier Avant Élégant",
+                        subtitle: "Se fixe facilement au guidon",
+                        ageLabel: "2 - 9 ans",
+                        summary: "Idéal pour transporter gourde, jouets ou goûter.",
+                        material: "Métal traité antirouille ou plastique renforcé.",
+                        fit: "Sangles ou clips à fixation rapide.",
+                        feature: "Grande capacité sans alourdir le guidon.",
+                        weight: "240 g"
+                    },
+                    en: {
+                        name: "Classic Front Basket",
+                        subtitle: "Easy handlebar mount",
+                        ageLabel: "2–9 years",
+                        summary: "Perfect for carrying a bottle, snacks, or favorite toys.",
+                        material: "Rust-resistant coated metal or sturdy plastic.",
+                        fit: "Quick-attach straps or clip brackets.",
+                        feature: "Spacious yet lightweight on the steering.",
+                        weight: "240 g"
+                    }
+                }
+            }
+        ];
+
+        // --- Adaptive / Special Needs Bikes (4 Models) ---
+        const adaptiveBikes = [
+            {
+                id: 201,
+                ageGroup: "3-8",
+                price: 2490,
+                bgClass: "from-purple-50 to-fuchsia-100",
+                badgeColor: "bg-purplekid",
+                image: "images/adaptive1.jpg",
+                i18n: {
+                    ar: {
+                        name: "كومفورت ترايك",
+                        subtitle: "دراجة ثلاثية العجلات بدعم ظهر",
+                        ageLabel: "3 - 8 سنوات",
+                        summary: "دراجة ثابتة بزاف مع مسند ظهر عالي وحزام أمان للخصر.",
+                        frame: "فولاذ مقوى ومنخفض الارتفاع لسهولة الركوب والنزول.",
+                        tires: "3 عجلات مطاطية عريضة مانعة للانقلاب.",
+                        brakes: "فرامل يد سهلة مع قفل وقوف (Parking Brake).",
+                        seat: "مقعد طبي مبطن مع مسند ظهر وحزام أمان ناعم.",
+                        weight: "11.5 كغ",
+                        safety: "مثبتات قدم مع أحزمة لمنع انزلاق الأرجل."
+                    },
+                    fr: {
+                        name: "Comfort Trike",
+                        subtitle: "Tricycle adapté avec dossier",
+                        ageLabel: "3 - 8 ans",
+                        summary: "Très stable avec dossier haut et ceinture de maintien.",
+                        frame: "Acier renforcé surbaissé pour un accès facile.",
+                        tires: "3 roues larges en caoutchouc anti-basculement.",
+                        brakes: "Frein souple avec frein de parking intégré.",
+                        seat: "Siège ergonomique rembourré avec dossier et sangle.",
+                        weight: "11,5 kg",
+                        safety: "Pédales avec sangles de maintien des pieds."
+                    },
+                    en: {
+                        name: "Comfort Trike",
+                        subtitle: "Adaptive tricycle with backrest",
+                        ageLabel: "3–8 years",
+                        summary: "Ultra-stable ride featuring a high backrest and waist belt.",
+                        frame: "Low-step reinforced steel frame for easy mounting.",
+                        tires: "3 wide anti-tip rubber wheels for total balance.",
+                        brakes: "Easy-squeeze brake with integrated parking lock.",
+                        seat: "Padded supportive seat with backrest and soft harness.",
+                        weight: "11.5 kg",
+                        safety: "Footplates with straps to keep feet securely in place."
+                    }
+                }
+            },
+            {
+                id: 202,
+                ageGroup: "4-10",
+                price: 2790,
+                bgClass: "from-sky-50 to-purple-100",
+                badgeColor: "bg-indigo-600",
+                image: "images/adaptive2.jpg",
+                i18n: {
+                    ar: {
+                        name: "هاند بايك جونيور",
+                        subtitle: "دراجة تدار باليدين",
+                        ageLabel: "4 - 10 سنوات",
+                        summary: "مصممة للأطفال لي ما كيقدروش يستعملوا رجليهم، بتحكم كامل باليدين.",
+                        frame: "ألمنيوم خفيف الوزن ومقوى لتحمل الاستخدام اليومي.",
+                        tires: "3 عجلات هوائية تمتص الصدمات لراحة قصوى.",
+                        brakes: "فرامل قرصية مدمجة فالمقود اليدوي.",
+                        seat: "مقعد مريح قابل للإمالة مع وسادة تنفسية.",
+                        weight: "10.8 كغ",
+                        safety: "مقابض يدوية ناعمة ومساند أرجل قابلة للتعديل."
+                    },
+                    fr: {
+                        name: "Handbike Junior",
+                        subtitle: "Vélo à propulsion manuelle",
+                        ageLabel: "4 - 10 ans",
+                        summary: "Conçu pour rouler avec les mains en toute autonomie.",
+                        frame: "Aluminium léger et robuste pour un usage quotidien.",
+                        tires: "3 pneus pneumatiques absorbant les chocs.",
+                        brakes: "Freins à disque intégrés au pédalier manuel.",
+                        seat: "Siège inclinable respirant et très confortable.",
+                        weight: "10,8 kg",
+                        safety: "Poignées souples et repose-pieds ajustables."
+                    },
+                    en: {
+                        name: "Handbike Junior",
+                        subtitle: "Hand-powered adaptive bike",
+                        ageLabel: "4–10 years",
+                        summary: "Engineered for independent riding using smooth hand cranks.",
+                        frame: "Lightweight heavy-duty aluminum frame.",
+                        tires: "3 shock-absorbing air tires for a smooth ride.",
+                        brakes: "Integrated disc brakes on the hand-crank system.",
+                        seat: "Breathable reclining comfort seat.",
+                        weight: "10.8 kg",
+                        safety: "Soft grips and adjustable leg footrests."
+                    }
+                }
+            },
+            {
+                id: 203,
+                ageGroup: "3-9",
+                price: 2650,
+                bgClass: "from-emerald-50 to-sky-100",
+                badgeColor: "bg-mintkid",
+                image: "images/adaptive3.jpg",
+                i18n: {
+                    ar: {
+                        name: "غاردين كروزر",
+                        subtitle: "دراجة مرافقة بعصا توجيه للأبوين",
+                        ageLabel: "3 - 9 سنوات",
+                        summary: "تتيح للأبوين التحكم فالدفع والتوجيه من الخلف بكل سهولة وأمان.",
+                        frame: "فولاذ كربوني متين مع ذراع دفع وتوجيه قابل للإزالة.",
+                        tires: "3 عجلات صلبة ومستقرة لجميع الأرضيات.",
+                        brakes: "فرامل أمامية مع فرامل مساعدة بيد الأبوين.",
+                        seat: "مقعد مريح مع حزام كتف وخصر خماسي النقاط.",
+                        weight: "12.2 كغ",
+                        safety: "قفل توجيه أمامي لضمان استقرار الطفل."
+                    },
+                    fr: {
+                        name: "Guardian Cruiser",
+                        subtitle: "Tricycle avec barre parentale",
+                        ageLabel: "3 - 9 ans",
+                        summary: "Permet aux parents de pousser et diriger en toute sécurité.",
+                        frame: "Acier carbone solide avec barre de guidage amovible.",
+                        tires: "3 roues stables adaptées à tous les sols.",
+                        brakes: "Frein avant + contrôle de freinage parental.",
+                        seat: "Siège confortable avec harnais 5 points.",
+                        weight: "12,2 kg",
+                        safety: "Verrou de direction avant pour plus de sérénité."
+                    },
+                    en: {
+                        name: "Guardian Cruiser",
+                        subtitle: "Parent-guided adaptive trike",
+                        ageLabel: "3–9 years",
+                        summary: "Lets parents smoothly steer and assist from the rear handle.",
+                        frame: "Sturdy carbon steel with removable rear steering bar.",
+                        tires: "3 wide stable wheels built for parks and sidewalks.",
+                        brakes: "Front brake plus parent-assist rear control.",
+                        seat: "Supportive seat with a 5-point padded harness.",
+                        weight: "12.2 kg",
+                        safety: "Optional steering lock for extra stability."
+                    }
+                }
+            },
+            {
+                id: 204,
+                ageGroup: "6-12",
+                price: 3100,
+                bgClass: "from-amber-50 to-rose-100",
+                badgeColor: "bg-coralkid",
+                image: "images/adaptive4.jpg",
+                i18n: {
+                    ar: {
+                        name: "فريدام ترايك ماكس",
+                        subtitle: "دراجة تأهيل وحركة متطورة",
+                        ageLabel: "6 - 12 سنة",
+                        summary: "دراجة علاجية وتأهيلية مريحة لتقوية العضلات والاستمتاع بالحركة.",
+                        frame: "ألمنيوم احترافي قابل للطي للنقل السهل فالسيارة.",
+                        tires: "عجلات كبيرة 20 إنش عالية الثبات والمرونة.",
+                        brakes: "فرامل V-Brake مزدوجة مع قفل أمان.",
+                        seat: "مقعد طبي واسع قابل لتعديل العمق والارتفاع.",
+                        weight: "13.0 كغ",
+                        safety: "أحزمة كاحل ودواسات واسعة مانعة للانزلاق."
+                    },
+                    fr: {
+                        name: "Freedom Trike Max",
+                        subtitle: "Tricycle de rééducation pliable",
+                        ageLabel: "6 - 12 ans",
+                        summary: "Idéal pour la rééducation douce et le plaisir de bouger.",
+                        frame: "Aluminium pro pliable pour le transport en voiture.",
+                        tires: "Grandes roues 20 pouces très stables.",
+                        brakes: "Double freins V-Brake avec verrou de sécurité.",
+                        seat: "Selle médicale large réglable en hauteur et profondeur.",
+                        weight: "13,0 kg",
+                        safety: "Sangles de cheville et larges pédales antidérapantes."
+                    },
+                    en: {
+                        name: "Freedom Trike Max",
+                        subtitle: "Folding therapy & mobility trike",
+                        ageLabel: "6–12 years",
+                        summary: "Supports gentle therapy, muscle strength, and outdoor fun.",
+                        frame: "Pro folding aluminum frame for easy car transport.",
+                        tires: "Large 20-inch wheels for ultra-stable cruising.",
+                        brakes: "Dual V-Brakes with safety parking lock.",
+                        seat: "Wide supportive seat adjustable in height and depth.",
+                        weight: "13.0 kg",
+                        safety: "Ankle straps and wide non-slip foot pedals."
+                    }
+                }
+            }
+        ];
+
+        const allProducts = [...bikes, ...adaptiveBikes, ...accessories];
+
+        // --- App State ---
+        let currentLang = localStorage.getItem('kidmotion_lang') || 'ar';
+        let cart = [];
+        let currentAgeFilter = 'all';
+        let currentAccFilter = 'all';
+        let currentSearchQuery = '';
+        let activeModalBikeId = null;
+
+        // --- DOM Elements ---
+        const bikesGrid = document.getElementById('bikes-grid');
+        const adaptiveGrid = document.getElementById('adaptive-grid');
+        const accessoriesGrid = document.getElementById('accessories-grid');
+        const noResults = document.getElementById('no-results');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const accFilterBtns = document.querySelectorAll('.acc-filter-btn');
+        const langBtns = document.querySelectorAll('.lang-btn');
+        const searchInput = document.getElementById('search-input');
+        const cartCount = document.getElementById('cart-count');
+        const cartSubtitle = document.getElementById('cart-subtitle');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartTotal = document.getElementById('cart-total');
+        const cartDrawer = document.getElementById('cart-drawer');
+        const cartOverlay = document.getElementById('cart-overlay');
+        const productModal = document.getElementById('product-modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalBody = document.getElementById('modal-body');
+        const successModal = document.getElementById('success-modal');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        // Helper for current translation
+        const t = (key) => (translations[currentLang] && translations[currentLang][key]) || translations.en[key] || key;
+
+        // --- Language Switcher Engine ---
+        function setLanguage(lang) {
+            currentLang = ['ar', 'fr', 'en'].includes(lang) ? lang : 'ar';
+            localStorage.setItem('kidmotion_lang', currentLang);
+
+            // Set HTML lang & direction dynamically
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.title = t('page_title');
+
+            // Update active language button styling
+            langBtns.forEach(btn => {
+                const isActive = btn.dataset.lang === currentLang;
+                btn.classList.toggle('bg-white', isActive);
+                btn.classList.toggle('text-skykid', isActive);
+                btn.classList.toggle('shadow-sm', isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+                btn.classList.toggle('hover:text-slate-800', !isActive);
+            });
+
+            // Translate all static [data-i18n] elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.textContent = t(el.dataset.i18n);
+            });
+
+            // Update search placeholder
+            searchInput.placeholder = t('search_placeholder');
+
+            // Re-render dynamic views in the new language
+            renderBikes();
+            renderAdaptiveBikes();
+            renderAccessories();
+            updateCartUI();
+            if (activeModalBikeId !== null) {
+                populateModal(activeModalBikeId);
+            }
+        }
+
+        // --- Toast Notification ---
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2800);
+        }
+
+        // --- Render Bikes Grid ---
+        function renderBikes() {
+            const query = currentSearchQuery.trim().toLowerCase();
+            const filtered = bikes.filter(bike => {
+                const matchesAge = currentAgeFilter === 'all' || bike.ageGroup === currentAgeFilter;
+                const d = bike.i18n[currentLang];
+                const matchesQuery = !query ||
+                    d.name.toLowerCase().includes(query) ||
+                    d.subtitle.toLowerCase().includes(query) ||
+                    d.summary.toLowerCase().includes(query);
+                return matchesAge && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                bikesGrid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+            bikesGrid.innerHTML = filtered.map(bike => {
+                const d = bike.i18n[currentLang];
+                return `
+                <article class="bike-card bg-white rounded-[1.8rem] overflow-hidden border border-slate-100 shadow-sm flex flex-col">
+                    <div class="relative h-52 bg-gradient-to-br ${bike.bgClass} p-4 flex items-center justify-center">
+                        <span class="absolute top-3 start-3 z-10 ${bike.badgeColor} text-white text-xs font-extrabold px-3 py-1.5 rounded-full shadow-sm">
+                            ${d.ageLabel}
+                        </span>
+                        <div class="w-full h-full flex items-center justify-center transform hover:scale-105 transition-transform duration-300">
+                            ${renderBikeImage(bike, 'w-full h-full object-contain')}
+                        </div>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="flex items-start justify-between gap-2 mb-1">
+                            <div>
+                                <h3 class="text-lg font-black text-slate-900">${d.name}</h3>
+                                <p class="text-xs font-bold text-slate-400">${d.subtitle}</p>
+                            </div>
+                            <span class="text-lg font-black text-skykid shrink-0">${bike.price} ${t('currency')}</span>
+                        </div>
+
+                        <p class="text-sm font-semibold text-slate-600 mt-2 mb-5 line-clamp-2 flex-1">
+                            ${d.summary}
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="openDetails(${bike.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm py-2.5 px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-circle-info text-skykid"></i>
+                                <span>${t('btn_details')}</span>
+                            </button>
+                            <button onclick="addToCart(${bike.id})" class="bg-coralkid hover:bg-orange-600 text-white font-bold text-sm py-2.5 px-3 rounded-xl shadow-md shadow-coralkid/20 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-cart-plus"></i>
+                                <span>${t('btn_add_cart')}</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        // --- Render Adaptive / Special Needs Bikes Grid ---
+        function renderAdaptiveBikes() {
+            if (!adaptiveGrid) return;
+            adaptiveGrid.innerHTML = adaptiveBikes.map(bike => {
+                const d = bike.i18n[currentLang];
+                return `
+                <article class="bike-card bg-white rounded-[1.8rem] overflow-hidden border border-purple-100 shadow-sm flex flex-col">
+                    <div class="relative h-52 bg-gradient-to-br ${bike.bgClass} p-4 flex items-center justify-center">
+                        <span class="absolute top-3 start-3 z-10 ${bike.badgeColor} text-white text-xs font-extrabold px-3 py-1.5 rounded-full shadow-sm">
+                            ${d.ageLabel}
+                        </span>
+                        <div class="w-full h-full flex items-center justify-center transform hover:scale-105 transition-transform duration-300">
+                            ${renderBikeImage(bike, 'w-full h-full object-contain')}
+                        </div>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="flex items-start justify-between gap-2 mb-1">
+                            <div>
+                                <h3 class="text-lg font-black text-slate-900">${d.name}</h3>
+                                <p class="text-xs font-bold text-slate-400">${d.subtitle}</p>
+                            </div>
+                            <span class="text-lg font-black text-purplekid shrink-0">${bike.price} ${t('currency')}</span>
+                        </div>
+
+                        <p class="text-sm font-semibold text-slate-600 mt-2 mb-5 line-clamp-2 flex-1">
+                            ${d.summary}
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="openDetails(${bike.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm py-2.5 px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-circle-info text-purplekid"></i>
+                                <span>${t('btn_details')}</span>
+                            </button>
+                            <button onclick="addToCart(${bike.id})" class="bg-purplekid hover:bg-purple-700 text-white font-bold text-sm py-2.5 px-3 rounded-xl shadow-md shadow-purplekid/20 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-cart-plus"></i>
+                                <span>${t('btn_add_cart')}</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        // --- Render Accessories Grid ---
+        function renderAccessories() {
+            const filtered = accessories.filter(item =>
+                currentAccFilter === 'all' || item.category === currentAccFilter
+            );
+
+            accessoriesGrid.innerHTML = filtered.map(item => {
+                const d = item.i18n[currentLang];
+                return `
+                <article class="bike-card bg-white rounded-[1.8rem] overflow-hidden border border-slate-100 shadow-sm flex flex-col">
+                    <div class="relative h-48 bg-gradient-to-br ${item.bgClass} p-4 flex items-center justify-center">
+                        <span class="absolute top-3 start-3 z-10 ${item.badgeColor} text-white text-xs font-extrabold px-3 py-1.5 rounded-full shadow-sm">
+                            ${d.ageLabel}
+                        </span>
+                        <div class="w-full h-full flex items-center justify-center transform hover:scale-105 transition-transform duration-300">
+                            ${renderBikeImage(item, 'w-full h-full object-contain')}
+                        </div>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="flex items-start justify-between gap-2 mb-1">
+                            <div>
+                                <h3 class="text-lg font-black text-slate-900">${d.name}</h3>
+                                <p class="text-xs font-bold text-slate-400">${d.subtitle}</p>
+                            </div>
+                            <span class="text-lg font-black text-coralkid shrink-0">${item.price} ${t('currency')}</span>
+                        </div>
+
+                        <p class="text-sm font-semibold text-slate-600 mt-2 mb-5 line-clamp-2 flex-1">
+                            ${d.summary}
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="openDetails(${item.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm py-2.5 px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-circle-info text-skykid"></i>
+                                <span>${t('btn_details')}</span>
+                            </button>
+                            <button onclick="addToCart(${item.id})" class="bg-skykid hover:bg-blue-600 text-white font-bold text-sm py-2.5 px-3 rounded-xl shadow-md shadow-skykid/20 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-cart-plus"></i>
+                                <span>${t('btn_add_cart')}</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        // --- Populate & Open Product Modal ---
+        function populateModal(productId) {
+            const product = allProducts.find(b => b.id === productId);
+            if (!product) return;
+            const d = product.i18n[currentLang];
+            const isAcc = product.type === 'accessory';
+
+            const specsHTML = isAcc ? `
+                <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+                    <i class="fa-solid fa-layer-group text-skykid mt-1"></i>
+                    <div><span class="font-black text-slate-800">${t('spec_material')}</span> ${d.material}</div>
+                </li>
+                <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+                    <i class="fa-solid fa-ruler text-mintkid mt-1"></i>
+                    <div><span class="font-black text-slate-800">${t('spec_fit')}</span> ${d.fit}</div>
+                </li>
+                <li class="flex items-start gap-2.5 bg-emerald-50 p-2.5 rounded-xl text-emerald-800">
+                    <i class="fa-solid fa-star text-mintkid mt-1"></i>
+                    <div><span class="font-black">${t('spec_feature')}</span> ${d.feature}</div>
+                </li>
+            ` : `
+                <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+                    <i class="fa-solid fa-layer-group text-skykid mt-1"></i>
+                    <div><span class="font-black text-slate-800">${t('spec_frame')}</span> ${d.frame}</div>
+                </li>
+                <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+                    <i class="fa-solid fa-ring text-mintkid mt-1"></i>
+                    <div><span class="font-black text-slate-800">${t('spec_tires')}</span> ${d.tires}</div>
+                </li>
+                <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+                    <i class="fa-solid fa-hand text-coralkid mt-1"></i>
+                    <div><span class="font-black text-slate-800">${t('spec_brakes')}</span> ${d.brakes}</div>
+                </li>
+                <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+                    <i class="fa-solid fa-chair text-amber-500 mt-1"></i>
+                    <div><span class="font-black text-slate-800">${t('spec_seat')}</span> ${d.seat}</div>
+                </li>
+                <li class="flex items-start gap-2.5 bg-emerald-50 p-2.5 rounded-xl text-emerald-800">
+                    <i class="fa-solid fa-shield-check text-mintkid mt-1"></i>
+                    <div><span class="font-black">${t('spec_safety')}</span> ${d.safety}</div>
+                </li>
+            `;
+
+            modalBody.innerHTML = `
+                <div class="bg-gradient-to-br ${product.bgClass} p-8 flex flex-col items-center justify-center relative min-h-[280px]">
+                    <span class="self-start ${product.badgeColor} text-white text-xs font-extrabold px-4 py-1.5 rounded-full shadow-sm mb-4">
+                        ${t('modal_age_prefix')} ${d.ageLabel}
+                    </span>
+                    <div class="w-full max-w-xs h-56 flex items-center justify-center">
+                        ${renderBikeImage(product, 'w-full h-full object-contain')}
+                    </div>
+                    <div class="mt-4 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-2xl text-xs font-black text-slate-700 shadow-sm">
+                        <i class="fa-solid fa-weight-hanging text-skykid me-1"></i> ${t('modal_weight')} ${d.weight}
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 pe-8">
+                            <div>
+                                <h3 class="text-2xl font-black text-slate-900">${d.name}</h3>
+                                <p class="text-sm font-bold text-slate-500">${d.subtitle}</p>
+                            </div>
+                            <span class="text-2xl font-black text-skykid shrink-0">${product.price} ${t('currency')}</span>
+                        </div>
+
+                        <h4 class="font-black text-slate-800 text-sm mt-5 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-screwdriver-wrench text-coralkid"></i>
+                            <span>${isAcc ? t('modal_acc_materials_title') : t('modal_materials_title')}</span>
+                        </h4>
+
+                        <ul class="space-y-2.5 text-sm font-semibold text-slate-600">
+                            ${specsHTML}
+                        </ul>
+                    </div>
+
+                    <button onclick="addToCart(${product.id}); closeDetails();" class="w-full bg-coralkid hover:bg-orange-600 text-white font-black text-lg py-3.5 rounded-2xl shadow-lg shadow-coralkid/30 transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cart-plus"></i>
+                        <span>${t('btn_add_cart')} - ${product.price} ${t('currency')}</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function openDetails(bikeId) {
+            activeModalBikeId = bikeId;
+            populateModal(bikeId);
+            productModal.classList.remove('hidden');
+            productModal.classList.add('flex');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeDetails() {
+            activeModalBikeId = null;
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                productModal.classList.add('hidden');
+                productModal.classList.remove('flex');
+            }, 250);
+        }
+
+        // --- Cart Logic ---
+        function addToCart(productId) {
+            const product = allProducts.find(b => b.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: productId, qty: 1 });
+            }
+            updateCartUI();
+            const productName = product.i18n[currentLang].name;
+            showToast(currentLang === 'ar' ? t('toast_added') : `"${productName}" ${t('toast_added')}`);
+        }
+
+        function updateQty(bikeId, delta) {
+            const item = cart.find(i => i.id === bikeId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== bikeId);
+            }
+            updateCartUI();
+        }
+
+        function removeItem(bikeId) {
+            cart = cart.filter(i => i.id !== bikeId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => {
+                const product = allProducts.find(b => b.id === item.id);
+                return sum + (product ? product.price * item.qty : 0);
+            }, 0);
+
+            cartCount.textContent = totalItems;
+            cartSubtitle.textContent = `${totalItems} ${t('cart_items_label')}`;
+            cartTotal.textContent = `${totalPrice} ${t('currency')}`;
+
+            const checkoutBtn = document.getElementById('checkout-btn');
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="text-center py-14 space-y-3">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </div>
+                        <p class="font-black text-slate-700">${t('cart_empty_title')}</p>
+                        <p class="text-xs font-bold text-slate-400">${t('cart_empty_sub')}</p>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+                checkoutBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+            checkoutBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            cartItemsContainer.innerHTML = cart.map(item => {
+                const product = allProducts.find(b => b.id === item.id);
+                const d = product.i18n[currentLang];
+                return `
+                <div class="flex items-center gap-3 bg-white border border-slate-100 rounded-2xl p-3 shadow-sm">
+                    <div class="w-20 h-16 rounded-xl bg-gradient-to-br ${product.bgClass} p-1.5 shrink-0 flex items-center justify-center">
+                        ${renderBikeImage(product, 'w-full h-full object-contain', true)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-black text-slate-900 text-sm truncate">${d.name}</h4>
+                        <p class="text-xs font-bold text-slate-400">${d.ageLabel}</p>
+                        <p class="text-sm font-black text-skykid mt-0.5">${product.price * item.qty} ${t('currency')}</p>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        <button onclick="removeItem(${product.id})" class="text-slate-300 hover:text-rose-500 transition-colors text-xs">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl p-1">
+                            <button onclick="updateQty(${product.id}, 1)" class="w-6 h-6 rounded-lg bg-white text-slate-700 font-black text-xs shadow-sm hover:bg-skykid hover:text-white transition-colors">+</button>
+                            <span class="w-5 text-center text-xs font-black">${item.qty}</span>
+                            <button onclick="updateQty(${product.id}, -1)" class="w-6 h-6 rounded-lg bg-white text-slate-700 font-black text-xs shadow-sm hover:bg-coralkid hover:text-white transition-colors">-</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openCart() {
+            cartOverlay.classList.remove('hidden');
+            cartDrawer.classList.remove('translate-x-full', 'rtl:-translate-x-full');
+        }
+
+        function closeCart() {
+            cartDrawer.classList.add('translate-x-full', 'rtl:-translate-x-full');
+            setTimeout(() => cartOverlay.classList.add('hidden'), 300);
+        }
+
+        // --- Event Listeners ---
+        langBtns.forEach(btn => {
+            btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+        });
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-skykid', 'text-white', 'shadow-md', 'shadow-skykid/30');
+                    b.classList.add('bg-slate-100', 'text-slate-600');
+                });
+                btn.classList.add('active', 'bg-skykid', 'text-white', 'shadow-md', 'shadow-skykid/30');
+                btn.classList.remove('bg-slate-100', 'text-slate-600');
+                currentAgeFilter = btn.dataset.age;
+                renderBikes();
+            });
+        });
+
+        accFilterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                accFilterBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-coralkid', 'text-white', 'shadow-md', 'shadow-coralkid/30');
+                    b.classList.add('bg-slate-100', 'text-slate-600');
+                });
+                btn.classList.add('active', 'bg-coralkid', 'text-white', 'shadow-md', 'shadow-coralkid/30');
+                btn.classList.remove('bg-slate-100', 'text-slate-600');
+                currentAccFilter = btn.dataset.cat;
+                renderAccessories();
+            });
+        });
+
+        document.getElementById('open-cart-btn').addEventListener('click', openCart);
+        document.getElementById('close-cart-btn').addEventListener('click', closeCart);
+        cartOverlay.addEventListener('click', closeCart);
+        document.getElementById('close-modal-btn').addEventListener('click', closeDetails);
+        productModal.addEventListener('click', (e) => {
+            if (e.target === productModal) closeDetails();
+        });
+
+        document.getElementById('checkout-btn').addEventListener('click', () => {
+            if (cart.length === 0) return;
+            cart = [];
+            updateCartUI();
+            closeCart();
+            successModal.classList.remove('hidden');
+            successModal.classList.add('flex');
+        });
+
+        document.getElementById('close-success-btn').addEventListener('click', () => {
+            successModal.classList.add('hidden');
+            successModal.classList.remove('flex');
+        });
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // --- Initialize with saved language ---
+        setLanguage(currentLang);
+    </script>
+</body>
+</html>
